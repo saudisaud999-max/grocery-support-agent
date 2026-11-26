@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshBasket Support</title>
+<style>
+:root{--bg:#f4f7f2;--card:#fff;--ink:#1f2a22;--muted:#66746b;--accent:#2e7d4f;--on:#fff;--bot:#e9f0ea;--line:#dde6de;--warn:#c2410c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111815;--card:#1a231e;--ink:#e8f0ea;--muted:#93a399;--accent:#58b87c;--on:#0e1511;--bot:#233029;--line:#2b3830;--warn:#fb923c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111815;--card:#1a231e;--ink:#e8f0ea;--muted:#93a399;--accent:#58b87c;--on:#0e1511;--bot:#233029;--line:#2b3830;--warn:#fb923c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{width:100%;max-width:680px;height:100%;display:flex;flex-direction:column;background:var(--card);border-inline:1px solid var(--line)}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--accent);display:grid;place-items:center;font-size:22px}
+h1{font-size:17px;margin:0;line-height:1.2}
+.st{font-size:13px;color:var(--muted)}
+.st i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:5px}
+nav{display:flex;border-bottom:1px solid var(--line)}
+nav button{flex:1;font-weight:600;font-size:14px;padding:11px 4px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);cursor:pointer}
+nav button.on{color:var(--accent);border-color:var(--accent)}
+.pane{flex:1;min-height:0;display:none;flex-direction:column}
+.pane.on{display:flex}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.m{max-width:86%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}
+.bot{background:var(--bot);align-self:flex-start;border-bottom-left-radius:4px}
+.me{background:var(--accent);color:var(--on);align-self:flex-end;border-bottom-right-radius:4px}
+.dots span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 4px;scrollbar-width:none}
+.chip,.cats button{font-size:14px;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer}
+.chip:hover,.cats button.on{border-color:var(--accent);color:var(--accent)}
+#bar{display:none;margin:8px 14px 0;padding:10px 14px;border-radius:12px;background:var(--accent);color:var(--on);font-weight:600;border:0;text-align:left;cursor:pointer}
+form.chat{display:flex;gap:8px;padding:10px 14px 14px}
+input,select,textarea{min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);width:100%}
+form.chat input{flex:1}
+.btn{font-weight:600;background:var(--accent);color:var(--on);border:0;border-radius:12px;padding:12px 18px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.shop,.bk{padding:12px 14px 18px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow-y:auto}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.list{display:flex;flex-direction:column;gap:8px}
+.p{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.p .e{font-size:26px}.p .n{flex:1;min-width:0}.p b{display:block}.p small{color:var(--muted)}
+.pr{font-weight:700;color:var(--accent);text-align:right;white-space:nowrap}
+.out{color:var(--warn);font-size:12px;font-weight:600}.in{color:var(--accent);font-size:12px;font-weight:600}
+.sm{font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer}
+.sm:disabled{opacity:.4;cursor:default}
+.step{display:flex;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.step span.on{color:var(--accent)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:700}
+label{font-size:14px;font-weight:600;display:block;margin:6px 0 4px}
+.err{color:var(--warn);font-size:14px;min-height:20px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.note{font-size:13px;color:var(--muted)}
+.ok{font-size:40px;text-align:center}
+.acts{display:flex;gap:8px}.acts .btn{flex:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><div class="logo">🥬</div><div><h1 id="store"></h1><div class="st"><i></i>Online · replies instantly</div></div></header>
+  <nav><button class="on" data-t="chat">Chat</button><button data-t="shop">Products</button><button data-t="basket" id="tb">Basket</button></nav>
+
+  <section class="pane on" id="chat">
+    <div id="log" aria-live="polite"></div>
+    <button id="bar"></button>
+    <div class="chips" id="chips"></div>
+    <form class="chat" id="f"><input id="q" placeholder="Ask about products, delivery, orders…" autocomplete="off"><button class="btn" id="go">Send</button></form>
+  </section>
+
+  <section class="pane" id="shop"><div class="shop">
+    <input id="ps" placeholder="Search products…">
+    <div class="cats" id="cats"></div>
+    <div class="list" id="plist"></div>
+  </div></section>
+
+  <section class="pane" id="basket"><div class="bk" id="bk"></div></section>
+</div>
+
+<script>
+// ====== EDIT: store details (demo data) ======
+const STORE = {
+  name: "FreshBasket Grocers",
+  hours: "Daily 7:00 am – 10:00 pm (delivery slots 8:00 am – 9:00 pm)",
+  contact: "support@freshbasket.example · 555-0178",
+  minOrder: 15, freeOver: 40, standardFee: 4.99, expressFee: 8.99, maxQty: 10,
+  slots: ["Tomorrow 8–11 am","Tomorrow 12–3 pm","Tomorrow 4–7 pm","Tomorrow 7–9 pm"],
+  payment: "Pay on delivery (cash or card)",
+  delivery: [
+    "Standard delivery: $4.99, free over $40, in your chosen next-day slot",
+    "Express delivery: $8.99, within 90 minutes",
+    "Order by 8:00 pm for next-day delivery; minimum basket $15",
+    "Delivery area: within 15 km of the store"
+  ],
+  policy: "Fresh items: tell us within 24 hours of delivery and we’ll refund or replace. Packaged goods: 14 days with receipt. Substitutions are always optional."
+};
+const PRODUCTS = [
+  ["Produce","🍎","Apples, Gala (1 kg)",3.49,1],["Produce","🍌","Bananas (1 kg)",1.99,1],["Produce","🥑","Avocados (pack of 3)",4.50,1],
+  ["Produce","🥕","Carrots (1 kg)",1.75,1],["Produce","🍅","Cherry tomatoes (250 g)",2.99,0],["Produce","🥬","Baby spinach (200 g)",2.49,1],
+  ["Dairy & Eggs","🥛","Whole milk (2 L)",2.89,1],["Dairy & Eggs","🧀","Cheddar cheese (400 g)",4.99,1],["Dairy & Eggs","🥚","Free-range eggs (12)",3.99,1],["Dairy & Eggs","🍶","Greek yogurt (500 g)",3.29,1],
+  ["Bakery","🍞","Sourdough loaf",4.25,1],["Bakery","🥐","Butter croissants (4)",3.75,1],
+  ["Pantry","🍝","Spaghetti (500 g)",1.49,1],["Pantry","🍚","Basmati rice (2 kg)",5.99,1],["Pantry","🫒","Olive oil, extra virgin (500 ml)",7.99,1],["Pantry","☕","Ground coffee (250 g)",5.49,0],
+  ["Meat & Fish","🍗","Chicken breast (500 g)",5.99,1],["Meat & Fish","🐟","Salmon fillets (2)",8.49,1],
+  ["Drinks","🧃","Orange juice (1 L)",3.19,1],["Drinks","💧","Sparkling water (6 × 1 L)",4.49,1]
+].map(([cat,emoji,name,price,stock])=>({cat,emoji,name,price,stock}));
+const ORDERS = { // demo orders for status lookup; new orders are added here in memory
+  "FB-1042":{status:"Out for delivery",eta:"Today, 4:00–6:00 pm",items:"Milk, eggs, sourdough, avocados",total:"$19.62"},
+  "FB-1051":{status:"Being packed",eta:"Tomorrow, 12:00–3:00 pm",items:"Salmon, rice, spinach, olive oil",total:"$29.46"},
+  "FB-1038":{status:"Delivered",eta:"Delivered yesterday, 5:12 pm",items:"Chicken, pasta, bananas",total:"$13.46"}
+};
+// =============================================
+
+const $=id=>document.getElementById(id), money=n=>"$"+n.toFixed(2);
+function el(tag,props,...kids){const e=document.createElement(tag);Object.assign(e,props||{});kids.forEach(k=>e.append(k));return e;}
+const log=$("log"), input=$("q"), go=$("go");
+$("store").textContent=STORE.name;
+const history=[], basket=new Map(), cust={name:"",phone:"",address:"",method:"standard",slot:STORE.slots[0]};
+let sample=null, busy=false, step=1, lastOrder=null;
+
+function add(text,who){const d=el("div",{className:"m "+who});if(text)d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight;return d;}
+function typing(d){d.className="m bot dots";d.innerHTML="<span></span><span></span><span></span>";}
+
+// ---- catalogue ----
+function findProducts(q){
+  const w=String(q).toLowerCase().split(/[^a-z]+/).filter(x=>x.length>2).map(x=>x.replace(/s$/,""));
+  return PRODUCTS.filter(p=>w.some(x=>p.name.toLowerCase().includes(x)||p.cat.toLowerCase().includes(x)));
+}
+function resolve(name){const n=String(name).toLowerCase();return PRODUCTS.find(p=>p.name.toLowerCase()===n)||findProducts(n)[0];}
+const line=p=>p.emoji+" "+p.name+" – "+money(p.price)+(p.stock?" (in stock)":" (out of stock today)");
+
+// ---- basket ----
+function addItem(name,qty=1,exact){
+  const p=exact?PRODUCTS.find(x=>x.name===name):resolve(name);
+  if(!p)return {ok:false,message:"No matching product in our catalogue"};
+  if(!p.stock)return {ok:false,message:p.name+" is out of stock today"};
+  const q=Math.min(STORE.maxQty,(basket.get(p.name)||0)+Math.max(1,Math.floor(qty)||1));
+  basket.set(p.name,q); sync(); return {ok:true,item:p.name,quantity:q,price:money(p.price)};
+}
+function setQty(name,q){if(q<=0)basket.delete(name);else basket.set(name,Math.min(STORE.maxQty,q));sync();}
+function sub(){let s=0;basket.forEach((q,n)=>s+=q*PRODUCTS.find(p=>p.name===n).price);return s;}
+function count(){let c=0;basket.forEach(q=>c+=q);return c;}
+function fee(){const s=sub();return cust.method==="express"?STORE.expressFee:(s>=STORE.freeOver?0:STORE.standardFee);}
+function sync(){
+  const c=count();
+  $("tb").textContent=c?"Basket ("+c+")":"Basket";
+  const bar=$("bar"); bar.style.display=c&&step<4?"block":"none";
+  bar.textContent="🛒 View basket · "+c+" item"+(c===1?"":"s")+" · "+money(sub())+"  →";
+  renderBasket();
+}
+$("bar").onclick=()=>show("basket");
+
+// ---- basket / checkout panel ----
+function stepper(){return el("div",{className:"step"},...["1 Basket","2 Details","3 Review","4 Done"].map((t,i)=>el("span",{className:i+1===step?"on":""},t+(i<3?"  ›":""))));}
+function totals(){
+  const f=fee(),box=el("div",{className:"box"});
+  const r=(a,b,c)=>el("div",{className:"row"+(c?" tot":"")},el("span",{},a),el("span",{},b));
+  box.append(r("Subtotal",money(sub())),r(cust.method==="express"?"Express delivery":"Standard delivery",f?money(f):"Free"),r("Total",money(sub()+f),1));
+  return box;
+}
+function itemRows(){
+  const l=el("div",{className:"list"});
+  basket.forEach((q,n)=>{const p=PRODUCTS.find(x=>x.name===n);
+    l.append(el("div",{className:"p"},el("span",{className:"e"},p.emoji),el("div",{className:"n"},el("b",{},p.name),el("small",{},money(p.price)+" each")),
+      el("div",{className:"pr"},money(p.price*q)),
+      el("button",{className:"sm",textContent:"−",onclick:()=>setQty(n,q-1)}),el("b",{},String(q)),
+      el("button",{className:"sm",textContent:"+",disabled:q>=STORE.maxQty,onclick:()=>setQty(n,q+1)})));});
+  return l;
+}
+function renderBasket(){
+  const b=$("bk"); b.textContent="";
+  if(step===4&&lastOrder){return renderDone(b);}
+  if(!basket.size){step=1;b.append(el("div",{className:"box"},"Your basket is empty. Add items from the Products tab, or ask me in chat (for example “add 2 whole milk”)."));return;}
+  b.append(stepper());
+  if(step===1){
+    b.append(itemRows(),totals());
+    const ok=sub()>=STORE.minOrder;
+    if(!ok)b.append(el("div",{className:"err"},"Minimum order is "+money(STORE.minOrder)+". Add "+money(STORE.minOrder-sub())+" more to check out."));
+    b.append(el("button",{className:"btn",textContent:"Continue to details",disabled:!ok,onclick:()=>{step=2;renderBasket();}}));
+  }else if(step===2){
+    const err=el("div",{className:"err"});
+    const f=el("form");
+    const fld=(lab,node)=>{f.append(el("label",{},lab),node);return node;};
+    const n=fld("Full name",el("input",{value:cust.name,autocomplete:"name",placeholder:"e.g. Sara Khan"}));
+    const ph=fld("Phone number",el("input",{value:cust.phone,type:"tel",autocomplete:"tel",placeholder:"e.g. +1 555 0123"}));
+    const ad=fld("Delivery address",el("textarea",{value:cust.address,rows:3,autocomplete:"street-address",placeholder:"Street, building/apartment, city, postcode"}));
+    const me=fld("Delivery type",el("select",{}, el("option",{value:"standard",textContent:"Standard – "+(sub()>=STORE.freeOver?"free":money(STORE.standardFee))}),el("option",{value:"express",textContent:"Express (within 90 min) – "+money(STORE.expressFee)})));
+    me.value=cust.method;
+    const sl=fld("Delivery slot",el("select",{},...STORE.slots.map(s=>el("option",{value:s,textContent:s}))));
+    sl.value=cust.slot;
+    const upd=()=>{sl.disabled=me.value==="express";};me.onchange=upd;upd();
+    f.append(err,el("div",{className:"acts"},el("button",{type:"button",className:"btn alt",textContent:"Back",onclick:()=>{step=1;renderBasket();}}),el("button",{className:"btn",textContent:"Review order"})));
+    f.onsubmit=e=>{e.preventDefault();
+      const digits=ph.value.replace(/\D/g,"");
+      if(n.value.trim().length<2)return err.textContent="Please enter your full name.";
+      if(!/^[+\d\s()-]+$/.test(ph.value)||digits.length<7||digits.length>15)return err.textContent="Please enter a valid phone number (7–15 digits).";
+      if(ad.value.trim().length<10)return err.textContent="Please enter your full delivery address.";
+      Object.assign(cust,{name:n.value.trim(),phone:ph.value.trim(),address:ad.value.trim(),method:me.value,slot:sl.value});
+      step=3;renderBasket();};
+    b.append(f);
+  }else if(step===3){
+    b.append(itemRows(),totals());
+    const when=cust.method==="express"?"Express – within 90 minutes":cust.slot;
+    const d=el("div",{className:"box"});
+    [["Name",cust.name],["Phone",cust.phone],["Address",cust.address],["Delivery",when],["Payment",STORE.payment]].forEach(([k,v])=>d.append(el("div",{className:"row"},el("b",{},k),el("span",{style:"text-align:right;white-space:pre-wrap"},v))));
+    b.append(d,el("div",{className:"note"},"Please check everything above. Your order is only placed when you tap Confirm."));
+    b.append(el("div",{className:"acts"},el("button",{className:"btn alt",textContent:"Edit details",onclick:()=>{step=2;renderBasket();}}),el("button",{className:"btn",textContent:"Confirm order",onclick:confirmOrder})));
+  }
+}
+function confirmOrder(){
+  let id;do{id="FB-"+(2000+Math.floor(Math.random()*7999));}while(ORDERS[id]);
+  const items=[...basket].map(([n,q])=>({n,q,p:PRODUCTS.find(x=>x.name===n).price})), s=sub(), f=fee();
+  const when=cust.method==="express"?"Within 90 minutes":cust.slot;
+  lastOrder={id,items,sub:s,fee:f,total:s+f,when,...cust};
+  ORDERS[id]={status:"Order received",eta:when,items:items.map(i=>i.q+" × "+i.n).join(", "),total:money(s+f)};
+  basket.clear();step=4;sync();
+  const msg="Thank you, "+cust.name.split(" ")[0]+"! 🎉 Your order "+id+" is confirmed ("+money(s+f)+"). Delivery: "+when+". You can ask me about it any time using your order number.";
+  add(msg,"bot");history.push({role:"assistant",text:msg});
+}
+function renderDone(b){
+  const o=lastOrder;
+  b.append(el("div",{className:"ok"},"✅"),el("h2",{style:"text-align:center;margin:0"},"Order confirmed"),el("div",{className:"note",style:"text-align:center"},"Order number "+o.id));
+  const l=el("div",{className:"box"});
+  o.items.forEach(i=>l.append(el("div",{className:"row"},el("span",{},i.q+" × "+i.n),el("span",{},money(i.q*i.p)))));
+  l.append(el("div",{className:"row"},el("span",{},"Delivery"),el("span",{},o.fee?money(o.fee):"Free")),el("div",{className:"row tot"},el("span",{},"Total"),el("span",{},money(o.total))));
+  b.append(l,el("div",{className:"box"},el("div",{},o.name+" · "+o.phone),el("div",{style:"white-space:pre-wrap"},o.address),el("div",{},o.when+" · "+STORE.payment)));
+  b.append(el("div",{className:"note"},"Demo store: this order is saved only in this page, not sent to a real shop."),
+    el("button",{className:"btn",textContent:"Start a new order",onclick:()=>{step=1;lastOrder=null;sync();show("shop");}}));
+}
+
+// ---- chat brain ----
+function fallback(t){
+  const l=t.toLowerCase(), m=t.match(/fb-?\s?(\d{4})/i);
+  if(m){const o=ORDERS["FB-"+m[1]];return o?"Order FB-"+m[1]+": "+o.status+".\n"+o.eta+"\nItems: "+o.items+" · Total "+o.total:"I can’t find order FB-"+m[1]+". Please double-check the number, or contact "+STORE.contact+".";}
+  const f=findProducts(l);
+  if(/\b(add|buy|order|want|get)\b/.test(l)&&f.length){const q=+(l.match(/\b(\d+)\b/)||[,1])[1],r=addItem(f[0].name,q);
+    return r.ok?"Added "+r.item+" ("+r.price+") to your basket, now "+r.quantity+". Open the Basket tab to check out.":r.message+".";}
+  if(/place.*order|checkout|check out|basket|cart/.test(l)){show("basket");return count()?"Opening your basket so you can check out.":"Your basket is empty. Tell me what you’d like, or browse the Products tab.";}
+  if(/order|track|where.*(my|delivery)/.test(l))return "Happy to check! What’s your order number? It looks like FB-1042.";
+  if(/deliver|shipping|slot|express/.test(l))return "Delivery details:\n• "+STORE.delivery.join("\n• ");
+  if(/hour|open|close/.test(l))return "We’re open "+STORE.hours+".";
+  if(/refund|return|damaged|wrong|missing/.test(l))return STORE.policy+" Contact "+STORE.contact+" and we’ll sort it out.";
+  if(f.length)return "Here’s what we have:\n"+f.slice(0,6).map(line).join("\n");
+  if(/\b(hi|hello|hey)\b/.test(l))return "Hello! How can I help with your shopping today?";
+  return "I’m not sure about that, but our team can help: "+STORE.contact+".";
+}
+function buildPrompt(msg){
+  const convo=history.slice(-10).map(h=>(h.role==="user"?"Customer: ":"Assistant: ")+h.text).join("\n");
+  return `You are the customer support assistant for ${STORE.name}, an online grocery store. Be warm, polite and concise (1–5 short sentences or a short list), plain text only.
+STRICT RULES: Product names, prices and availability may ONLY come from the search_products tool; call it every time a product, price or stock question comes up, and quote its results exactly. If it returns nothing, say we don’t seem to stock that and suggest browsing the Products tab. Never guess, round, convert or estimate prices or stock. Order status may ONLY come from lookup_order (order numbers look like FB-1042); if no number was given, ask for it. Basket contents and totals may ONLY come from show_basket. When the customer wants to buy something, use add_to_basket (in-stock items only), then tell them they can check out in the Basket tab, where they enter name, phone and delivery address and review a summary before confirming. Do NOT ask for personal details in chat. If you don’t know something, apologise briefly and share the contact details. Reply in the customer’s language.
+
+STORE INFO
+Hours: ${STORE.hours}
+Delivery:
+- ${STORE.delivery.join("\n- ")}
+Payment: ${STORE.payment}
+Refunds and returns: ${STORE.policy}
+Contact: ${STORE.contact}
+
+CONVERSATION
+${convo||"(none)"}
+
+Customer: ${msg}
+Assistant:`;
+}
+const tools=[
+  {name:"search_products",description:"Search the catalogue by product name or category. Returns exact names, prices and in-stock status.",inputSchema:{type:"object",properties:{query:{type:"string"}},required:["query"]},
+   execute:({query})=>{const r=findProducts(query);return r.length?r.slice(0,8).map(p=>({name:p.name,price:money(p.price),inStock:!!p.stock})):"No matching products";}},
+  {name:"add_to_basket",description:"Add an in-stock product to the customer's basket.",inputSchema:{type:"object",properties:{product_name:{type:"string"},quantity:{type:"number"}},required:["product_name"]},
+   execute:({product_name,quantity})=>addItem(product_name,quantity||1)},
+  {name:"show_basket",description:"Return the basket contents and totals.",inputSchema:{type:"object",properties:{}},
+   execute:()=>({items:[...basket].map(([n,q])=>({name:n,quantity:q})),subtotal:money(sub()),note:"Delivery fee is chosen at checkout"})},
+  {name:"lookup_order",description:"Look up an order by number, e.g. FB-1042.",inputSchema:{type:"object",properties:{order_id:{type:"string"}},required:["order_id"]},
+   execute:({order_id})=>{const k=String(order_id).toUpperCase().replace(/\s/g,"").replace(/^FB(?=\d)/,"FB-");return ORDERS[k]||"Order not found";}}
+];
+async function ask(text){
+  if(busy)return; busy=true; go.disabled=true;
+  show("chat"); $("chips").style.display="none";
+  add(text,"me"); history.push({role:"user",text});
+  const b=add("","bot"); typing(b); let reply;
+  try{
+    if(!sample)throw 0;
+    const r=await sample(buildPrompt(text),{cache:false,modelTier:"quick",tools,onText:({text:t})=>{if(t&&t.trim()){b.className="m bot";b.textContent=t;log.scrollTop=log.scrollHeight;}}});
+    reply=(r.text||"").trim(); if(!reply)throw 0;
+  }catch(e){await new Promise(r=>setTimeout(r,500));reply=fallback(text);}
+  b.className="m bot"; b.textContent=reply; history.push({role:"assistant",text:reply});
+  busy=false; go.disabled=false; log.scrollTop=log.scrollHeight;
+}
+$("f").addEventListener("submit",e=>{e.preventDefault();const t=input.value.trim();if(!t)return;input.value="";ask(t);});
+["Is fresh produce in stock?","Delivery options","Track my order","Opening hours","Refund policy"].forEach(q=>$("chips").append(el("button",{type:"button",className:"chip",textContent:q,onclick:()=>ask(q)})));
+
+// ---- tabs & product browser ----
+function show(t){document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===t));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+let cat="All";
+["All",...new Set(PRODUCTS.map(p=>p.cat))].forEach(c=>{const b=el("button",{textContent:c,className:c==="All"?"on":""});
+  b.onclick=()=>{cat=c;[...$("cats").children].forEach(x=>x.classList.toggle("on",x===b));renderProducts();};$("cats").append(b);});
+function renderProducts(){
+  const q=$("ps").value.toLowerCase(),box=$("plist");box.textContent="";
+  const list=PRODUCTS.filter(p=>(cat==="All"||p.cat===cat)&&p.name.toLowerCase().includes(q));
+  if(!list.length){box.textContent="No products found.";return;}
+  list.forEach(p=>box.append(el("div",{className:"p"},el("span",{className:"e"},p.emoji),
+    el("div",{className:"n"},el("b",{},p.name),el("small",{},p.cat+" · "),el("span",{className:p.stock?"in":"out",textContent:p.stock?"In stock":"Out of stock"})),
+    el("div",{className:"pr"},money(p.price)),
+    el("button",{className:"sm",textContent:p.stock?"Add":"Sold out",disabled:!p.stock,onclick:e=>{addItem(p.name,1,true);e.target.textContent="Added ✓";setTimeout(()=>{e.target.textContent="Add";},900);}}))));
+}
+$("ps").addEventListener("input",renderProducts);
+renderProducts();sync();
+add("Hello! 👋 Welcome to "+STORE.name+". I can show you products and prices, check what’s in stock, explain delivery, track an order, or help you place one. What can I do for you?","bot");
+(async()=>{try{if(window.claude)sample=await window.claude.use("sample");}catch(e){sample=null;}})();
+</script>
+</body>
+</html>
